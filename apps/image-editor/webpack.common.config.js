@@ -13,7 +13,7 @@ module.exports = ({ minify, WEBPACK_BUILD }) => ({
       name: ['tui', 'ImageEditor'],
     },
     path: path.resolve('dist'),
-    publicPath: '/dist',
+    publicPath: '/dist/',
     filename: `tui-image-editor${minify ? '.min' : ''}.js`,
   },
   resolve: {

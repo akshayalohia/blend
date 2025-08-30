@@ -22,6 +22,7 @@ export default {
       draw: this._drawAction(),
       icon: this._iconAction(),
       filter: this._filterAction(),
+      ai: this._aiAction(),
       history: this._historyAction(),
     };
   },
@@ -511,6 +512,28 @@ export default {
           } else if (this.hasFilter(type)) {
             this.removeFilter(type);
           }
+        },
+      },
+      this._commonAction()
+    );
+  },
+
+  /**
+   * AI Action
+   * @returns {Object} actions for ui ai
+   * @private
+   */
+  _aiAction() {
+    return extend(
+      {
+        generateAI: async (prompt) => {
+          // snapshot current canvas to dataURL
+          const dataURL = this.toDataURL();
+          // dynamic import to avoid bundling issues when not used
+          const service = await import(/* webpackChunkName: "ai-service" */ '@/ai/geminiService');
+          const resultDataUrl = await service.generateAdjustedImageFromDataUrl(dataURL, prompt);
+          await this.loadImageFromURL(resultDataUrl, 'AI Result');
+          this._invoker.fire(eventNames.EXECUTE_COMMAND, historyNames.LOAD_IMAGE);
         },
       },
       this._commonAction()

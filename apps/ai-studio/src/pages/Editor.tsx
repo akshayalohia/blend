@@ -1,0 +1,146 @@
+import React, { useEffect, useRef } from 'react';
+import '../../../image-editor/dist/tui-image-editor.css';
+
+const EditorPage: React.FC = () => {
+  const editorRef = useRef<HTMLDivElement>(null);
+  const instanceRef = useRef<any>(null);
+
+  const ensureTuiDepsLoaded = async () => {
+    // Ensure base namespace exists
+    if (typeof window !== 'undefined') {
+      (window as any).tui = (window as any).tui || {};
+    }
+
+    const hasColorPicker =
+      typeof window !== 'undefined' &&
+      (window as any).tui &&
+      (window as any).tui.colorPicker;
+    if (hasColorPicker) return;
+
+    // Prefer vendored assets under /public/vendor, then /@fs, then CDN
+    const loadScript = (src: string) =>
+      new Promise<void>((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = false;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error(`Failed to load ${src}`));
+        document.head.appendChild(s);
+      });
+
+    const absRoot = '/@fs/Users/akshayalohia/Documents/2025-Proj/image_edit/image-editor/apps/ai-studio/node_modules';
+    // Attempt to load tui-code-snippet (optional for this UMD build). Ignore failures.
+    if (!(typeof window !== 'undefined' && (window as any).tui && (window as any).tui.util)) {
+      try {
+        await loadScript(`/vendor/tui-code-snippet.min.js`);
+      } catch (_) {
+        try {
+          await loadScript(`${absRoot}/tui-code-snippet/dist/tui-code-snippet.min.js`);
+        } catch (_) {
+          try {
+            await loadScript('https://uicdn.toast.com/tui.code-snippet/latest/tui-code-snippet.min.js');
+          } catch (_) {
+            // no-op
+          }
+        }
+      }
+    }
+    // Load tui-color-picker (required external)
+    try {
+      await loadScript(`/vendor/tui-color-picker.min.js`);
+    } catch (_) {
+      try {
+        await loadScript(`${absRoot}/tui-color-picker/dist/tui-color-picker.min.js`);
+      } catch (_) {
+        await loadScript('https://uicdn.toast.com/tui.color-picker/latest/tui-color-picker.min.js');
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (!editorRef.current) return;
+
+    (async () => {
+      await ensureTuiDepsLoaded();
+      // Load the UMD editor bundle only after dependencies are available
+      await import('../../../image-editor/dist/tui-image-editor.js');
+      const ImageEditorCtor = (window as any).tui && (window as any).tui.ImageEditor;
+      if (!ImageEditorCtor) {
+        // eslint-disable-next-line no-console
+        console.error('Editor script not loaded.');
+        return;
+      }
+      const initialSrc = sessionStorage.getItem('editImage') || '';
+      const initialName = sessionStorage.getItem('editImageName') || 'Uploaded Image';
+      const instance = new ImageEditorCtor(editorRef.current, {
+        includeUI: {
+          loadImage: initialSrc
+            ? { path: initialSrc, name: initialName }
+            : { path: '', name: 'NewImage' },
+          theme: {},
+          menu: ['crop', 'flip', 'rotate', 'draw', 'shape', 'icon', 'text', 'mask', 'filter', 'ai'],
+          initMenu: ''
+        },
+        cssMaxWidth: 1000,
+        cssMaxHeight: 700,
+        selectionStyle: {
+          cornerSize: 20,
+          rotatingPointOffset: 70
+        }
+      });
+
+      instanceRef.current = instance;
+      // If we preloaded an image, clear storage and reset undo stack
+      if (initialSrc) {
+        try {
+          if (initialSrc.startsWith('blob:')) URL.revokeObjectURL(initialSrc);
+        } catch {}
+        try { instance.clearUndoStack(); } catch {}
+        sessionStorage.removeItem('editImage');
+        sessionStorage.removeItem('editImageName');
+      }
+
+      // Ensure canvas sizes correctly after mount and on resize
+      try {
+        requestAnimationFrame(() => {
+          try { instance.ui && instance.ui.resizeEditor && instance.ui.resizeEditor(); } catch {}
+        });
+        const onResize = () => {
+          try { instance.ui && instance.ui.resizeEditor && instance.ui.resizeEditor(); } catch {}
+        };
+        window.addEventListener('resize', onResize);
+        // store on instance for cleanup
+        (instance as any).__onResize = onResize;
+      } catch {}
+
+      return () => {
+        try {
+          const onResize = (instance as any).__onResize;
+          if (onResize) window.removeEventListener('resize', onResize);
+        } catch {}
+        try { instance.destroy(); } catch {}
+      };
+    })();
+  }, []);
+
+  return (
+    <div className="min-h-screen text-gray-100 flex flex-col">
+      <header className="w-full py-4 px-8 border-b border-gray-700 bg-gray-800/30 backdrop-blur-sm sticky top-0 z-50">
+        <div className="flex items-center justify-center gap-3">
+          <span className="w-6 h-6 text-blue-400">🖼️</span>
+          <h1 className="text-xl font-bold tracking-tight text-gray-100">Editor</h1>
+        </div>
+      </header>
+      <main className="flex-grow w-full mx-auto p-4">
+        <div
+          ref={editorRef}
+          style={{ width: '100%', height: '80vh', minHeight: 600, background: 'transparent' }}
+        />
+      </main>
+    </div>
+  );
+};
+
+export default EditorPage;
+
+

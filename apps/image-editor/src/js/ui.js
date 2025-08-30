@@ -23,6 +23,7 @@ import Mask from '@/ui/mask';
 import Icon from '@/ui/icon';
 import Draw from '@/ui/draw';
 import Filter from '@/ui/filter';
+import AI from '@/ui/ai';
 import History from '@/ui/history';
 import Locale from '@/ui/locale/locale';
 
@@ -37,6 +38,8 @@ const SUB_UI_COMPONENT = {
   Icon,
   Draw,
   Filter,
+  AI,
+  Ai: AI,
 };
 
 const BI_EXPRESSION_MINSIZE_WHEN_TOP_POSITION = '1300';
@@ -260,6 +263,7 @@ class Ui {
           'text',
           'mask',
           'filter',
+          'ai',
         ],
         initMenu: '',
         uiSize: {

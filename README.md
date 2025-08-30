@@ -204,3 +204,14 @@ For more information on PR's steps, please see links in the Contributing section
 ## 📜 License
 
 [MIT LICENSE](https://github.com/nhn/tui.image-editor/blob/master/LICENSE)
+
+## AI Studio (Dashboard + AI Tab)
+
+- Dev:
+  - From `image-editor/`: `npm run dev:ai-studio`
+  - Editor server (optional): `npm run dev:editor`
+- Env:
+  - Create `apps/ai-studio/.env` with `GEMINI_API_KEY=your_key`
+- Notes:
+  - Open the dashboard at `/`, upload an image → navigates to `/edit` with the editor.
+  - The editor includes an `AI` tab with a prompt box and presets.

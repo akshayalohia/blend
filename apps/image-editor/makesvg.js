@@ -15,16 +15,17 @@ function getFileList(dir) {
       const svg = fs.readFileSync(`${targetDir}/${file}`);
       sprites.add(id, svg);
     });
-    fs.writeFileSync(`./dist/svg/${dir}.svg`, sprites);
+    // svgstore returns a Cheerio-like object; convert to string before writing
+    fs.writeFileSync(`./dist/svg/${dir}.svg`, sprites.toString());
   });
 }
 
-mkdirp('./dist/svg').then((path) => {
-  if (path) {
-    fs.readdir(svgDir, (err, dirs) => {
-      dirs.forEach((dir) => {
-        getFileList(dir);
-      });
+// Ensure output directory exists, then always generate sprites
+mkdirp('./dist/svg').then(() => {
+  fs.readdir(svgDir, (err, dirs) => {
+    if (err || !dirs) return;
+    dirs.forEach((dir) => {
+      getFileList(dir);
     });
-  }
+  });
 });

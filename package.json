@@ -50,7 +50,11 @@
     "build": "lerna run build",
     "build:image-editor": "lerna run --scope tui-image-editor build",
     "build:react": "lerna run --scope @toast-ui/react-image-editor build",
-    "build:vue": "lerna run --scope @toast-ui/vue-image-editor build"
+    "build:vue": "lerna run --scope @toast-ui/vue-image-editor build",
+    "dev:ai-studio": "cd apps/ai-studio && npm run dev",
+    "build:ai-studio": "cd apps/ai-studio && npm run build",
+    "preview:ai-studio": "cd apps/ai-studio && npm run preview",
+    "dev:editor": "lerna run --scope tui-image-editor serve"
   },
   "workspaces": [
     "apps/*"
