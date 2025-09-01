@@ -27,6 +27,8 @@ class AI extends Submenu {
       applyBtn: this.selector('.tie-ai-apply'),
       status: this.selector('.tie-ai-status'),
       presets: this.selector('.tie-ai-presets'),
+      modePoint: this.selector('.tie-ai-mode-point'),
+      modeGlobal: this.selector('.tie-ai-mode-global'),
     };
 
     const apiMissing = !(typeof window !== 'undefined' && window.GEMINI_API_KEY);
@@ -34,9 +36,14 @@ class AI extends Submenu {
       this._els.status.innerHTML = 'Set GEMINI_API_KEY to enable AI';
       this._els.applyBtn.setAttribute('disabled', 'true');
     }
+
+    this._mode = 'global';
+    if (this._els.modeGlobal && this._els.modePoint) {
+      this._els.modeGlobal.classList.add('active');
+    }
   }
 
-  addEvent({ generateAI }) {
+  addEvent({ generateAI, onEnableHotspot, onDisableHotspot }) {
     this.eventHandler = {
       onApply: async () => {
         if (this.isBusy) return;
@@ -46,7 +53,7 @@ class AI extends Submenu {
           this.isBusy = true;
           this._els.applyBtn.setAttribute('disabled', 'true');
           this._els.status.innerHTML = 'Generating...';
-          await generateAI(prompt);
+          await generateAI(prompt, this._mode);
         } catch (err) {
           // eslint-disable-next-line no-console
           console.error(err);
@@ -63,11 +70,35 @@ class AI extends Submenu {
         const p = target.getAttribute('data-prompt') || '';
         if (this._els.prompt) this._els.prompt.value = p;
       },
+      onModePoint: () => {
+        if (this._mode === 'point') return;
+        this._mode = 'point';
+        if (this._els.modeGlobal && this._els.modePoint) {
+          this._els.modeGlobal.classList.remove('active');
+          this._els.modePoint.classList.add('active');
+        }
+        if (onEnableHotspot) onEnableHotspot();
+      },
+      onModeGlobal: () => {
+        if (this._mode === 'global') return;
+        this._mode = 'global';
+        if (this._els.modeGlobal && this._els.modePoint) {
+          this._els.modePoint.classList.remove('active');
+          this._els.modeGlobal.classList.add('active');
+        }
+        if (onDisableHotspot) onDisableHotspot();
+      },
     };
 
     this._els.applyBtn.addEventListener('click', this.eventHandler.onApply);
     if (this._els.presets) {
       this._els.presets.addEventListener('click', this.eventHandler.onPresetClick);
+    }
+    if (this._els.modePoint) {
+      this._els.modePoint.addEventListener('click', this.eventHandler.onModePoint);
+    }
+    if (this._els.modeGlobal) {
+      this._els.modeGlobal.addEventListener('click', this.eventHandler.onModeGlobal);
     }
   }
 
@@ -77,6 +108,12 @@ class AI extends Submenu {
     }
     if (this._els && this._els.presets && this.eventHandler && this.eventHandler.onPresetClick) {
       this._els.presets.removeEventListener('click', this.eventHandler.onPresetClick);
+    }
+    if (this._els && this._els.modePoint && this.eventHandler && this.eventHandler.onModePoint) {
+      this._els.modePoint.removeEventListener('click', this.eventHandler.onModePoint);
+    }
+    if (this._els && this._els.modeGlobal && this.eventHandler && this.eventHandler.onModeGlobal) {
+      this._els.modeGlobal.removeEventListener('click', this.eventHandler.onModeGlobal);
     }
   }
 }

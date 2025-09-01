@@ -7,6 +7,16 @@
 export default ({ locale }) => `
     <ul class="tui-image-editor-submenu-item">
         <li>
+            <div class="tui-image-editor-button-set tie-ai-mode">
+                <button type="button" class="tui-image-editor-button tie-ai-mode-point">
+                    ${locale.localize('Point edit')}
+                </button>
+                <button type="button" class="tui-image-editor-button tie-ai-mode-global">
+                    ${locale.localize('Global edit')}
+                </button>
+            </div>
+        </li>
+        <li>
             <div class="tui-image-editor-button-set tie-ai-presets">
                 <button type="button" class="tui-image-editor-button tie-ai-preset" data-prompt="enhance lighting, boost contrast slightly">
                     ${locale.localize('Enhance lighting')}

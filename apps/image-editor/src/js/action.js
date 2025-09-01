@@ -526,14 +526,109 @@ export default {
   _aiAction() {
     return extend(
       {
-        generateAI: async (prompt) => {
+        generateAI: async (prompt, mode = 'global') => {
           // snapshot current canvas to dataURL
           const dataURL = this.toDataURL();
           // dynamic import to avoid bundling issues when not used
           const service = await import(/* webpackChunkName: "ai-service" */ '@/ai/geminiService');
-          const resultDataUrl = await service.generateAdjustedImageFromDataUrl(dataURL, prompt);
+          let resultDataUrl;
+          if (mode === 'point') {
+            if (!this._lastAiHotspotLocal || !this._lastAiImageInfo) {
+              throw new Error('Please click a point on the image first.');
+            }
+            resultDataUrl = await service.generatePointEditedImageFromDataUrl(
+              dataURL,
+              prompt,
+              {
+                x: this._lastAiHotspotLocal.x,
+                y: this._lastAiHotspotLocal.y,
+                width: this._lastAiImageInfo.width,
+                height: this._lastAiImageInfo.height,
+              }
+            );
+          } else {
+            resultDataUrl = await service.generateAdjustedImageFromDataUrl(dataURL, prompt);
+          }
           await this.loadImageFromURL(resultDataUrl, 'AI Result');
           this._invoker.fire(eventNames.EXECUTE_COMMAND, historyNames.LOAD_IMAGE);
+          // Clear hotspot marker and state after apply
+          try {
+            const canvas = this._graphics.getCanvas();
+            if (this._aiHotspotMarker) {
+              canvas.remove(this._aiHotspotMarker);
+              this._aiHotspotMarker = null;
+            }
+          } catch (e) {}
+          this._lastAiHotspotLocal = null;
+          this._lastAiImageInfo = null;
+        },
+        onEnableHotspot: () => {
+          const canvas = this._graphics.getCanvas();
+          // set crosshair and listen for one click
+          if (!this._aiHotspotListener) {
+            this._aiHotspotListener = (fEvent) => {
+              const pointer = canvas.getPointer(fEvent.e);
+              // compute local image coordinates for accurate hotspot
+              try {
+                const img = this._graphics.getCanvasImage();
+                if (img && typeof img.toLocalPoint === 'function' && typeof fabric !== 'undefined') {
+                  const local = img.toLocalPoint(new fabric.Point(pointer.x, pointer.y), 'left', 'top');
+                  this._lastAiHotspotLocal = { x: Math.round(local.x), y: Math.round(local.y) };
+                  this._lastAiImageInfo = { width: Math.round(img.width), height: Math.round(img.height) };
+                } else {
+                  this._lastAiHotspotLocal = { x: Math.round(pointer.x), y: Math.round(pointer.y) };
+                  this._lastAiImageInfo = null;
+                }
+              } catch (e) {
+                this._lastAiHotspotLocal = { x: Math.round(pointer.x), y: Math.round(pointer.y) };
+                this._lastAiImageInfo = null;
+              }
+              // persistent visual feedback until apply or mode change
+              try {
+                if (this._aiHotspotMarker) {
+                  canvas.remove(this._aiHotspotMarker);
+                  this._aiHotspotMarker = null;
+                }
+                const marker = new fabric.Circle({
+                  left: pointer.x,
+                  top: pointer.y,
+                  radius: 8,
+                  fill: 'rgba(59,130,246,0.45)',
+                  stroke: '#ffffff',
+                  strokeWidth: 2,
+                  originX: 'center',
+                  originY: 'center',
+                  selectable: false,
+                  evented: false,
+                });
+                this._aiHotspotMarker = marker;
+                canvas.add(marker);
+                canvas.renderAll();
+              } catch (e) {}
+            };
+            canvas.on('mouse:down', this._aiHotspotListener);
+            this._previousCursor = canvas.defaultCursor;
+            canvas.defaultCursor = 'crosshair';
+          }
+        },
+        onDisableHotspot: () => {
+          const canvas = this._graphics.getCanvas();
+          if (this._aiHotspotListener) {
+            canvas.off('mouse:down', this._aiHotspotListener);
+            this._aiHotspotListener = null;
+          }
+          if (this._previousCursor) {
+            canvas.defaultCursor = this._previousCursor;
+            this._previousCursor = null;
+          }
+          try {
+            if (this._aiHotspotMarker) {
+              canvas.remove(this._aiHotspotMarker);
+              this._aiHotspotMarker = null;
+            }
+          } catch (e) {}
+          this._lastAiHotspotLocal = null;
+          this._lastAiImageInfo = null;
         },
       },
       this._commonAction()

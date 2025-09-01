@@ -842,8 +842,7 @@ class Ui {
 
     if (this.submenu) {
       if (menuBarPosition === 'bottom') {
-        // Submenu now takes up space above the canvas; no vertical shift needed
-        top = 0;
+        top = 150;
       } else if (menuBarPosition === 'top') {
         // Keep existing behavior for top-positioned menu
         if (height > this._editorElementWrap.offsetHeight - 150) {

@@ -1,4 +1,4 @@
-# AI Studio (Dashboard Host)
+# Pixul (Dashboard Host)
 
 - Dev: `npm run dev:ai-studio` from `image-editor/`
 - Build: `npm run build:ai-studio`
@@ -10,4 +10,4 @@ Environment:
 
 Notes:
 - Dashboard at `/` lets you upload an image and navigates to `/edit`.
-- Editor page mounts the Toast UI Image Editor and includes the AI tab.
+- Editor page mounts the editor and includes the AI tab.

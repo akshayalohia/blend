@@ -131,3 +131,33 @@ User Request: "${adjustmentPrompt}"
 Output: Return ONLY the final adjusted image.`;
   return callGeminiImageApi({ baseImageDataUrl, promptText: prompt, signal });
 }
+
+export function generatePointEditedImageFromDataUrl(
+  baseImageDataUrl,
+  userPrompt,
+  hotspot,
+  opts = {}
+) {
+  const { signal } = opts;
+  const x = hotspot && hotspot.x;
+  const y = hotspot && hotspot.y;
+  const w = hotspot && hotspot.width;
+  const h = hotspot && hotspot.height;
+  const regionHint =
+    Number.isFinite(w) && Number.isFinite(h)
+      ? `\nImage Dimensions: width=${w}, height=${h}\n` +
+        `Normalized Location: x=${(x / w).toFixed(4)}, y=${(y / h).toFixed(4)} (0..1)\n` +
+        `Interpret (x,y) in original image pixel coordinates.`
+      : '';
+  const prompt =
+    `You are an expert photo editor AI. Perform a natural, localized edit on the provided image based on the user's request.\n` +
+    `User Request: "${userPrompt}"\n` +
+    `Edit Location: Focus on the area around pixel coordinates (x: ${x}, y: ${y}).\n` +
+    `${regionHint}\n` +
+    `Editing Guidelines:\n` +
+    `- The edit must be realistic and blend seamlessly with the surrounding area.\n` +
+    `- The rest of the image (outside the immediate edit area) must remain identical to the original.\n` +
+    `\n` +
+    `Output: Return ONLY the final edited image.`;
+  return callGeminiImageApi({ baseImageDataUrl, promptText: prompt, signal });
+}

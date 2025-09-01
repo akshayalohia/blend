@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import Header from '../components/Header';
 import '../../../image-editor/dist/tui-image-editor.css';
 
 const EditorPage: React.FC = () => {
@@ -88,12 +89,63 @@ const EditorPage: React.FC = () => {
       const initialSrc = sessionStorage.getItem('editImage') || '';
       const initialName = sessionStorage.getItem('editImageName') || 'Uploaded Image';
       const availableHeight = computeAvailableHeight();
+      const pixulTheme = {
+        'common.bi.image': '',
+        'common.bisize.width': '0px',
+        'common.bisize.height': '0px',
+        'common.backgroundImage': 'none',
+        'common.backgroundColor': '#0a0f0a',
+        'common.border': '0px',
+
+        'header.backgroundImage': 'none',
+        'header.backgroundColor': 'transparent',
+        'header.border': '0px',
+
+        'menu.normalIcon.color': '#9ca3af',
+        'menu.activeIcon.color': '#10b981',
+        'menu.disabledIcon.color': '#374151',
+        'menu.hoverIcon.color': '#d1fae5',
+        'menu.iconSize.width': '24px',
+        'menu.iconSize.height': '24px',
+
+        'submenu.normalIcon.color': '#9ca3af',
+        'submenu.activeIcon.color': '#10b981',
+        'submenu.iconSize.width': '32px',
+        'submenu.iconSize.height': '32px',
+
+        'submenu.backgroundColor': '#0f1612',
+        'submenu.partition.color': '#1f2937',
+
+        'submenu.normalLabel.color': '#9ca3af',
+        'submenu.normalLabel.fontWeight': '600',
+        'submenu.activeLabel.color': '#e5e7eb',
+        'submenu.activeLabel.fontWeight': '700',
+
+        'checkbox.border': '0px',
+        'checkbox.backgroundColor': '#0b1410',
+
+        'range.pointer.color': '#10b981',
+        'range.bar.color': '#1f2937',
+        'range.subbar.color': '#10b981',
+        'range.disabledPointer.color': '#374151',
+        'range.disabledBar.color': '#111827',
+        'range.disabledSubbar.color': '#374151',
+        'range.value.color': '#e5e7eb',
+        'range.value.fontWeight': '600',
+        'range.value.fontSize': '11px',
+        'range.value.border': '1px solid #1f2937',
+        'range.value.backgroundColor': '#0b1410',
+        'range.title.color': '#e5e7eb',
+
+        'colorpicker.button.border': '1px solid #1f2937',
+        'colorpicker.title.color': '#e5e7eb'
+      } as any;
       const instance = new ImageEditorCtor(editorRef.current, {
         includeUI: {
           loadImage: initialSrc
             ? { path: initialSrc, name: initialName }
             : { path: '', name: 'NewImage' },
-          theme: {},
+          theme: pixulTheme,
           menu: ['crop', 'flip', 'rotate', 'draw', 'shape', 'icon', 'text', 'mask', 'filter', 'ai'],
           initMenu: ''
         },
@@ -143,12 +195,7 @@ const EditorPage: React.FC = () => {
 
   return (
     <div className="min-h-screen text-gray-100 flex flex-col">
-      <header className="w-full py-4 px-8 border-b border-gray-700 bg-gray-800/30 backdrop-blur-sm sticky top-0 z-50">
-        <div className="flex items-center justify-center gap-3">
-          <span className="w-6 h-6 text-blue-400">🖼️</span>
-          <h1 className="text-xl font-bold tracking-tight text-gray-100">Editor</h1>
-        </div>
-      </header>
+      <Header />
       <main className="flex-grow min-h-0 w-full mx-auto p-4">
         <div
           ref={editorRef}

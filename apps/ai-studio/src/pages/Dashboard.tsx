@@ -24,7 +24,7 @@ const Dashboard: React.FC = () => {
     <div className="min-h-screen text-gray-100 flex flex-col">
       <Header />
       <main className="flex-grow w-full max-w-[1200px] mx-auto p-8 flex items-center justify-center">
-        <div style={{position:'absolute', top: 8, left: 8, fontSize: 12, opacity: 0.8}}>AI Studio Dashboard</div>
+        <div style={{position:'absolute', top: 8, left: 8, fontSize: 12, opacity: 0.8}}>Pixul Dashboard</div>
         <StartScreen onFileSelect={(files) => handleFileSelect(files)} />
       </main>
     </div>

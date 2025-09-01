@@ -1,4 +1,4 @@
-import { setGeminiApiKey, generateAdjustedImageFromDataUrl } from '@/ai/geminiService';
+import { setGeminiApiKey, generateAdjustedImageFromDataUrl, generatePointEditedImageFromDataUrl } from '@/ai/geminiService';
 
 describe('AI service (geminiService)', () => {
   beforeEach(() => {
@@ -29,6 +29,26 @@ describe('AI service (geminiService)', () => {
     const input = 'data:image/png;base64,ZmFrZQ==';
     const out = await generateAdjustedImageFromDataUrl(input, 'enhance lighting');
     expect(out.startsWith('data:image/png;base64,')).toBe(true);
+  });
+
+  it('returns a data URL for point-based edit with hotspot', async () => {
+    const mockJson = {
+      candidates: [
+        {
+          content: {
+            parts: [
+              { inlineData: { mimeType: 'image/png', data: 'QUJDRA==' } },
+            ],
+          },
+          finishReason: 'STOP',
+        },
+      ],
+    };
+    fetch.mockResolvedValueOnce({ ok: true, json: async () => mockJson });
+
+    const input = 'data:image/png;base64,ZmFrZQ==';
+    const out = await generatePointEditedImageFromDataUrl(input, 'remove blemish', { x: 10, y: 20 });
+    expect(out).toBe('data:image/png;base64,QUJDRA==');
   });
 
   it('throws when API returns an error response', async () => {
