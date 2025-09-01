@@ -70,8 +70,24 @@ const EditorPage: React.FC = () => {
         console.error('Editor script not loaded.');
         return;
       }
+
+      const computeAvailableHeight = () => {
+        try {
+          const headerEl = document.querySelector('header') as HTMLElement | null;
+          const headerH = headerEl ? headerEl.getBoundingClientRect().height : 0;
+          const verticalPadding = 32; // main has p-4
+          const available = Math.max(window.innerHeight - headerH - verticalPadding, 600);
+          if (editorRef.current) editorRef.current.style.height = `${available}px`;
+          return available;
+        } catch {
+          if (editorRef.current) editorRef.current.style.height = '100vh';
+          return window.innerHeight;
+        }
+      };
+
       const initialSrc = sessionStorage.getItem('editImage') || '';
       const initialName = sessionStorage.getItem('editImageName') || 'Uploaded Image';
+      const availableHeight = computeAvailableHeight();
       const instance = new ImageEditorCtor(editorRef.current, {
         includeUI: {
           loadImage: initialSrc
@@ -81,8 +97,8 @@ const EditorPage: React.FC = () => {
           menu: ['crop', 'flip', 'rotate', 'draw', 'shape', 'icon', 'text', 'mask', 'filter', 'ai'],
           initMenu: ''
         },
-        cssMaxWidth: 1000,
-        cssMaxHeight: 700,
+        cssMaxWidth: Math.max(window.innerWidth, 1200),
+        cssMaxHeight: Math.max(availableHeight, window.innerHeight),
         selectionStyle: {
           cornerSize: 20,
           rotatingPointOffset: 70
@@ -103,9 +119,11 @@ const EditorPage: React.FC = () => {
       // Ensure canvas sizes correctly after mount and on resize
       try {
         requestAnimationFrame(() => {
+          computeAvailableHeight();
           try { instance.ui && instance.ui.resizeEditor && instance.ui.resizeEditor(); } catch {}
         });
         const onResize = () => {
+          computeAvailableHeight();
           try { instance.ui && instance.ui.resizeEditor && instance.ui.resizeEditor(); } catch {}
         };
         window.addEventListener('resize', onResize);
@@ -131,10 +149,10 @@ const EditorPage: React.FC = () => {
           <h1 className="text-xl font-bold tracking-tight text-gray-100">Editor</h1>
         </div>
       </header>
-      <main className="flex-grow w-full mx-auto p-4">
+      <main className="flex-grow min-h-0 w-full mx-auto p-4">
         <div
           ref={editorRef}
-          style={{ width: '100%', height: '80vh', minHeight: 600, background: 'transparent' }}
+          style={{ width: '100%', height: '100%', minHeight: 600, background: 'transparent' }}
         />
       </main>
     </div>

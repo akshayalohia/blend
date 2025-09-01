@@ -2,8 +2,9 @@
 .{prefix}-container
     .{prefix}-submenu
         display: none;
-        position: absolute;
-        bottom: 0;
+        /* Reserve space below the top controls so the submenu does not cover the canvas */
+        position: relative;
+        bottom: auto;
         width:100%;
         height: 150px;
         white-space: nowrap;
@@ -37,7 +38,7 @@
                 vertical-align: 7px;
         > div
             display: none;
-            vertical-align: bottom;
+            vertical-align: middle;
         .{prefix}-submenu-style
             opacity: 0.95;
             z-index: -1;
@@ -93,6 +94,23 @@
     .{prefix}-main.{prefix}-menu-zoom
       .{prefix}-submenu
         display: table;
+
+    /* When a submenu is opened, adjust the main area to accommodate submenu space */
+    .{prefix}-main.{prefix}-menu-crop,
+    .{prefix}-main.{prefix}-menu-resize,
+    .{prefix}-main.{prefix}-menu-flip,
+    .{prefix}-main.{prefix}-menu-rotate,
+    .{prefix}-main.{prefix}-menu-shape,
+    .{prefix}-main.{prefix}-menu-text,
+    .{prefix}-main.{prefix}-menu-mask,
+    .{prefix}-main.{prefix}-menu-icon,
+    .{prefix}-main.{prefix}-menu-draw,
+    .{prefix}-main.{prefix}-menu-filter,
+    .{prefix}-main.{prefix}-menu-ai,
+    .{prefix}-main.{prefix}-menu-zoom
+      .{prefix}-wrap
+        top: 150px;
+        height: calc(100% - 150px);
 
 /* Help menu bar */
 .{prefix}-container

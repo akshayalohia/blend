@@ -168,8 +168,23 @@ class Ui {
 
     this._setEditorPosition(menuBarPosition);
 
+    // Reserve vertical space for the submenu when opened so the canvas does not get overlapped
+    const shouldReserveSubmenuSpace =
+      Boolean(this.submenu) && (menuBarPosition === 'bottom' || menuBarPosition === 'top');
+    let reservedTop = 0;
+    if (shouldReserveSubmenuSpace) {
+      try {
+        const { display } = window.getComputedStyle(this._subMenuElement);
+        if (display !== 'none') {
+          reservedTop = this._subMenuElement.offsetHeight || 150;
+        }
+      } catch (e) {
+        reservedTop = 150;
+      }
+    }
+
     this._editorElementWrap.style.bottom = `0px`;
-    this._editorElementWrap.style.top = `0px`;
+    this._editorElementWrap.style.top = `${reservedTop}px`;
     this._editorElementWrap.style.left = `0px`;
     this._editorElementWrap.style.width = `100%`;
 
@@ -827,12 +842,10 @@ class Ui {
 
     if (this.submenu) {
       if (menuBarPosition === 'bottom') {
-        if (height > this._editorElementWrap.scrollHeight - 150) {
-          top = (height - this._editorElementWrap.scrollHeight) / 2;
-        } else {
-          top = (150 / 2) * -1;
-        }
+        // Submenu now takes up space above the canvas; no vertical shift needed
+        top = 0;
       } else if (menuBarPosition === 'top') {
+        // Keep existing behavior for top-positioned menu
         if (height > this._editorElementWrap.offsetHeight - 150) {
           top = 150 / 2 - (height - (this._editorElementWrap.offsetHeight - 150)) / 2;
         } else {
